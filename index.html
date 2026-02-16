@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>Для тебе ❤️</title>
+<style>
+body{
+  margin:0;
+  font-family:'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#ff9ecf,#ffcce6);
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+}
+.card{
+  background:white;
+  padding:35px;
+  border-radius:25px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.2);
+  text-align:center;
+  max-width:560px;
+  animation:fadeIn 1.2s ease;
+  display:none;
+}
+
+h1{color:#ff4d88;}
+p{color:#555;}
+button{
+  padding:10px 18px;
+  border:none;
+  border-radius:20px;
+  background:#ff4d88;
+  color:white;
+  cursor:pointer;
+  margin:8px;
+  position:relative;
+}
+button:hover{background:#ff1a66;}
+.memory{
+  width:320px;
+  margin:20px auto;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+}
+.card-tile{
+  height:70px;
+  background:#ffd6ea;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:28px;
+  cursor:pointer;
+  user-select:none;
+  transition:.2s;
+}
+.card-tile.open{background:#fff0f7;}
+.win{
+  color:#ff1a66;
+  font-weight:bold;
+  min-height:24px;
+  margin-top:10px;
+}
+.valentine-box{
+  margin-top:25px;
+  display:flex;
+  position:relative;
+  height:80px;
+}
+#yesBtn{position:absolute;}
+.confetti{
+  position:fixed;
+  top:0; left:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  overflow:hidden;
+}
+.confetti span{
+  position:absolute;
+  font-size:20px;
+  animation:fall linear infinite;
+}
+@keyframes fall{
+  0%{transform:translateY(-10vh) rotate(0deg); opacity:1;}
+  100%{transform:translateY(110vh) rotate(360deg); opacity:0;}
+}
+@keyframes fadeIn{
+  from{opacity:0; transform:translateY(20px);} 
+  to{opacity:1; transform:translateY(0);} 
+}
+</style>
+</head>
+<body>
+
+<!-- Секція 1: Гра -->
+<div class="card" id="gameCard" style="display:block;">
+  <h1>Міні‑гра 💖</h1>
+  <p>Знайди всі однакові сердечка</p>
+  <div class="memory" id="memory"></div>
+  <div class="win" id="winText"></div>
+</div>
+
+<!-- Секція 2: Валентинка -->
+<div class="card" id="valentineCard">
+  <h1>Будеш моєю валентинкою,любий? 💌</h1>
+  <div class="valentine-box">
+    <button id="yesBtn">Так 💖</button>
+    <button onclick="noClick()">Ні 🙈</button>
+  </div>
+</div>
+
+<!-- Конфетті на фоні -->
+<div class="confetti" id="confetti"></div>
+
+<script>
+/* ------------- MEMORY PUZZLE ------------- */
+const emojis=['💖','💘','💝','❤️','💗','💓','💕','💞'];
+let cards=[...emojis,...emojis];
+let first=null;
+let second=null;
+let lock=false;
+cards.sort(()=>Math.random()-0.5);
+
+const memory=document.getElementById('memory');
+const winText=document.getElementById('winText');
+const gameCard=document.getElementById('gameCard');
+const valentineCard=document.getElementById('valentineCard');
+
+cards.forEach((emoji,i)=>{
+  const div=document.createElement('div');
+  div.className='card-tile';
+  div.dataset.emoji=emoji;
+  div.onclick=()=>flip(div);
+  memory.appendChild(div);
+});
+
+function flip(card){
+  if(lock||card.classList.contains('open')) return;
+  card.textContent=card.dataset.emoji;
+  card.classList.add('open');
+  if(!first){ first=card; return; }
+  second=card; lock=true;
+  if(first.dataset.emoji===second.dataset.emoji){ reset(); checkWin(); }
+  else{ setTimeout(()=>{
+    first.textContent=''; second.textContent='';
+    first.classList.remove('open'); second.classList.remove('open'); reset();
+  },700); }
+}
+function reset(){first=null; second=null; lock=false;}
+function checkWin(){
+  if([...document.querySelectorAll('.card-tile')].every(c=>c.classList.contains('open'))){
+    winText.textContent='Ти знайшов всі мої сердечка 💘';
+    setTimeout(()=>{
+      gameCard.style.display='none';
+      valentineCard.style.display='block';
+    },800);
+  }
+}
+
+/* ------------- УХИЛЯЮЧИЙ YES ------------- */
+const yesBtn=document.getElementById('yesBtn');
+function moveYes(){
+  const box=yesBtn.parentElement;
+  const maxX=box.clientWidth-yesBtn.clientWidth;
+  const maxY=box.clientHeight-yesBtn.clientHeight;
+  const x=Math.random()*maxX; const y=Math.random()*maxY;
+  yesBtn.style.left=x+'px'; yesBtn.style.top=y+'px';
+}
+yesBtn.addEventListener('mouseenter',moveYes);
+yesBtn.addEventListener('click',()=>{
+  startConfetti();
+  valentineCard.style.display='none';
+  const finalCard=document.createElement('div');
+  finalCard.className='card'; finalCard.style.display='block';
+  finalCard.innerHTML='<h1>💖 Ти моя валентинка! 💖</h1><p>Нехай цей день буде незабутнім,кохаю4 тебе ❤️</p>';
+  document.body.appendChild(finalCard);
+});
+function noClick(){ alert('Неправильна відповідь 😌 Спробуй ще раз'); }
+
+/* ------------- КОНФЕТТІ ------------- */
+const confettiContainer=document.getElementById('confetti');
+function startConfetti(){
+  for(let i=0;i<100;i++){
+    const span=document.createElement('span');
+    span.textContent=['🎉','💖','💗','💘'][Math.floor(Math.random()*4)];
+    span.style.left=Math.random()*100+'%';
+    span.style.animationDuration=(2+Math.random()*3)+'s';
+    confettiContainer.appendChild(span);
+    setTimeout(()=>span.remove(),5000);
+  }
+  setInterval(()=>{
+    const span=document.createElement('span');
+    span.textContent=['🎉','💖','💗','💘'][Math.floor(Math.random()*4)];
+    span.style.left=Math.random()*100+'%';
+    span.style.animationDuration=(2+Math.random()*3)+'s';
+    confettiContainer.appendChild(span);
+    setTimeout(()=>span.remove(),5000);
+  },300);
+}
+</script>
+
+</body>
+</html>
+
+
